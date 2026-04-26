@@ -1,0 +1,14 @@
+name: ball-rl
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - numpy
+      - pandas
+      - matplotlib
+      - gymnasium
+      - pybullet
+      - stable-baselines3
+      - torch
+      - tensorboard
+      - jupyter

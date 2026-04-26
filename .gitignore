@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environments
+.env/
+.conda/
+envs/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Data
+data/raw/*
+data/processed/*
+data/demonstrations/*
+
+# Models
+models/*
+!models/.gitkeep
+
+# Outputs
+outputs/logs/*
+outputs/plots/*
+outputs/videos/*
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
