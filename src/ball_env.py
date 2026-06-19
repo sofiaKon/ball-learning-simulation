@@ -1,6 +1,7 @@
 import pybullet as p
 import pybullet_data
 import math
+import random
 
 
 class BallEnv:
@@ -24,6 +25,10 @@ class BallEnv:
 
         self.plane_id = None
         self.ball_id = None
+        self.target_id = None
+        self.area_limit = 5.0
+        self.success_distance = 0.3
+        self.previous_distance = None
 
     def reset(self):
         p.resetSimulation()
@@ -33,6 +38,15 @@ class BallEnv:
         p.setTimeStep(1 / 240)
 
         self.plane_id = p.loadURDF("plane.urdf")
+        start_x = random.uniform(-self.area_limit, self.area_limit)
+        start_y = random.uniform(-self.area_limit, self.area_limit)
+
+        self.target_x = random.uniform(-self.area_limit, self.area_limit)
+        self.target_y = random.uniform(-self.area_limit, self.area_limit)
+
+        while math.sqrt((self.target_x - start_x) ** 2 + (self.target_y - start_y) ** 2) < 2.0:
+            self.target_x = random.uniform(-self.area_limit, self.area_limit)
+            self.target_y = random.uniform(-self.area_limit, self.area_limit)
 
         collision_shape = p.createCollisionShape(
             p.GEOM_SPHERE,
@@ -58,6 +72,26 @@ class BallEnv:
         )
 
         self.current_step = 0
+        # --------goal----------
+        target_visual = p.createVisualShape(
+            shapeType=p.GEOM_CYLINDER,
+            radius=0.3,
+            length=0.03,
+            rgbaColor=[1, 0, 0, 1]
+        )
+
+        self.target_id = p.createMultiBody(
+            baseMass=0,
+            baseVisualShapeIndex=target_visual,
+            basePosition=[self.target_x, self.target_y, 0.015]
+        )
+        p.resetDebugVisualizerCamera(
+            cameraDistance=8,
+            cameraYaw=45,
+            cameraPitch=-45,
+            cameraTargetPosition=[2.5, 0, 0]
+        )
+        self.previous_distance = self._get_distance_to_target()
 
         return self.get_state()
 
@@ -101,44 +135,57 @@ class BallEnv:
         return [x, y, vx, vy, self.target_x, self.target_y]
 
     def calculate_reward(self):
-        position, _ = p.getBasePositionAndOrientation(self.ball_id)
+        current_distance = self._get_distance_to_target()
 
-        x = position[0]
-        y = position[1]
+        reward = self.previous_distance - current_distance
 
-        distance = math.sqrt(
-            (self.target_x - x) ** 2 +
-            (self.target_y - y) ** 2
-        )
-
-        reward = -distance
-
-        if distance < 0.3:
+        if current_distance < self.success_distance:
             reward += 100
+
+        if self._is_out_of_area():
+            reward -= 100
+
+        self.previous_distance = current_distance
 
         return reward
 
     def is_done(self):
-        position, _ = p.getBasePositionAndOrientation(self.ball_id)
+        distance = self._get_distance_to_target()
 
-        x = position[0]
-        y = position[1]
-
-        distance = math.sqrt(
-            (self.target_x - x) ** 2 +
-            (self.target_y - y) ** 2
-        )
-
-        if distance < 0.3:
+        if distance < self.success_distance:
             return True
 
         if self.current_step >= self.max_steps:
             return True
 
-        if abs(y) > 3:
+        if self._is_out_of_area():
             return True
 
         return False
+
+    def _get_distance_to_target(self):
+        position, _ = p.getBasePositionAndOrientation(self.ball_id)
+
+        x = position[0]
+        y = position[1]
+
+        distance = math.sqrt(
+            (self.target_x - x) ** 2 +
+            (self.target_y - y) ** 2
+        )
+
+        return distance
+
+    def _is_out_of_area(self):
+        position, _ = p.getBasePositionAndOrientation(self.ball_id)
+
+        x = position[0]
+        y = position[1]
+
+        return (
+            abs(x) > self.area_limit or
+            abs(y) > self.area_limit
+        )
 
     def close(self):
         p.disconnect()
