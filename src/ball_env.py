@@ -68,15 +68,17 @@ class BallEnv:
         force_x = max(-self.max_force, min(self.max_force, force_x))
         force_y = max(-self.max_force, min(self.max_force, force_y))
 
+        position, _ = p.getBasePositionAndOrientation(self.ball_id)
+
         p.applyExternalForce(
             objectUniqueId=self.ball_id,
             linkIndex=-1,
             forceObj=[force_x, force_y, 0],
-            posObj=[0, 0, 0],
+            posObj=position,
             flags=p.WORLD_FRAME
         )
 
-        for _ in range(4):
+        for _ in range(20):
             p.stepSimulation()
 
         self.current_step += 1
@@ -84,7 +86,6 @@ class BallEnv:
         state = self.get_state()
         reward = self.calculate_reward()
         done = self.is_done()
-
         return state, reward, done
 
     def get_state(self):
