@@ -5,8 +5,15 @@ import random
 
 
 class BallEnv:
-    def __init__(self):
-        self.client = p.connect(p.GUI)
+    def __init__(self, render=True):
+        self.render = render
+
+        if self.render:
+            self.physics_client = p.connect(p.GUI)
+        else:
+            self.physics_client = p.connect(p.DIRECT)
+
+        # создается подключения для контроля симуляции
 
         p.setAdditionalSearchPath(pybullet_data.getDataPath())
         p.setGravity(0, 0, -9.8)
@@ -33,65 +40,127 @@ class BallEnv:
     def reset(self):
         p.resetSimulation()
 
-        p.setAdditionalSearchPath(pybullet_data.getDataPath())
+        p.setAdditionalSearchPath(
+            pybullet_data.getDataPath()
+        )
         p.setGravity(0, 0, -9.8)
         p.setTimeStep(1 / 240)
 
-        self.plane_id = p.loadURDF("plane.urdf")
-        start_x = random.uniform(-self.area_limit, self.area_limit)
-        start_y = random.uniform(-self.area_limit, self.area_limit)
+        self.plane_id = p.loadURDF(
+            "plane.urdf"
+        )
 
-        self.target_x = random.uniform(-self.area_limit, self.area_limit)
-        self.target_y = random.uniform(-self.area_limit, self.area_limit)
+        # Оставляем запас от границы,
+        # чтобы шар и цель не появлялись прямо у края.
+        spawn_limit = (
+            self.area_limit
+            - self.radius
+            - 0.3
+        )
 
-        while math.sqrt((self.target_x - start_x) ** 2 + (self.target_y - start_y) ** 2) < 2.0:
-            self.target_x = random.uniform(-self.area_limit, self.area_limit)
-            self.target_y = random.uniform(-self.area_limit, self.area_limit)
+        start_x = random.uniform(
+            -spawn_limit,
+            spawn_limit,
+        )
+        start_y = random.uniform(
+            -spawn_limit,
+            spawn_limit,
+        )
+
+        self.target_x = random.uniform(
+            -spawn_limit,
+            spawn_limit,
+        )
+        self.target_y = random.uniform(
+            -spawn_limit,
+            spawn_limit,
+        )
+
+        # Старт и цель должны находиться
+        # минимум на расстоянии 2.0 друг от друга.
+        while math.sqrt(
+            (self.target_x - start_x) ** 2
+            + (self.target_y - start_y) ** 2
+        ) < 2.0:
+            self.target_x = random.uniform(
+                -spawn_limit,
+                spawn_limit,
+            )
+            self.target_y = random.uniform(
+                -spawn_limit,
+                spawn_limit,
+            )
 
         collision_shape = p.createCollisionShape(
-            p.GEOM_SPHERE,
-            radius=self.radius
+            shapeType=p.GEOM_SPHERE,
+            radius=self.radius,
         )
 
         visual_shape = p.createVisualShape(
-            p.GEOM_SPHERE,
-            radius=self.radius
+            shapeType=p.GEOM_SPHERE,
+            radius=self.radius,
+            rgbaColor=[0.2, 0.4, 1.0, 1.0],
         )
 
         self.ball_id = p.createMultiBody(
             baseMass=self.mass,
             baseCollisionShapeIndex=collision_shape,
             baseVisualShapeIndex=visual_shape,
-            basePosition=[0, 0, self.radius]
+            basePosition=[
+                start_x,
+                start_y,
+                self.radius,
+            ],
         )
 
         p.changeDynamics(
             self.ball_id,
             -1,
-            lateralFriction=self.friction
+            lateralFriction=self.friction,
         )
 
         self.current_step = 0
-        # --------goal----------
+
         target_visual = p.createVisualShape(
             shapeType=p.GEOM_CYLINDER,
             radius=0.3,
             length=0.03,
-            rgbaColor=[1, 0, 0, 1]
+            rgbaColor=[1, 0, 0, 1],
         )
 
         self.target_id = p.createMultiBody(
             baseMass=0,
             baseVisualShapeIndex=target_visual,
-            basePosition=[self.target_x, self.target_y, 0.015]
+            basePosition=[
+                self.target_x,
+                self.target_y,
+                0.015,
+            ],
         )
-        p.resetDebugVisualizerCamera(
-            cameraDistance=8,
-            cameraYaw=45,
-            cameraPitch=-45,
-            cameraTargetPosition=[2.5, 0, 0]
+
+        if self.render:
+            camera_x = (
+                start_x + self.target_x
+            ) / 2
+
+            camera_y = (
+                start_y + self.target_y
+            ) / 2
+
+            p.resetDebugVisualizerCamera(
+                cameraDistance=10,
+                cameraYaw=45,
+                cameraPitch=-55,
+                cameraTargetPosition=[
+                    camera_x,
+                    camera_y,
+                    0,
+                ],
+            )
+
+        self.previous_distance = (
+            self._get_distance_to_target()
         )
-        self.previous_distance = self._get_distance_to_target()
 
         return self.get_state()
 
