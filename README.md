@@ -1,38 +1,77 @@
-# Ball Learning Simulation
+# Rolling Ball Control using Multiple Learning Approaches
 
-This is an educational machine learning project where a virtual ball learns to roll on a plane toward a target.
+## Project Overview
 
-## Project Goal
+This repository explores several approaches to controlling a rolling ball in a physics simulation.
 
-The goal is to compare two learning approaches:
+The project is divided into several independent stages.
 
-1. Supervised / imitation learning
-2. Reinforcement learning
+---
 
-## Minimal Scenario
+## Documentation
 
-- A ball is placed on a 2D plane inside a 3D simulation.
-- The ball starts from a random position.
-- A target position is generated.
-- The agent must learn to move the ball toward the target in the minimum number of steps.
+- [Project Overview](docs/01_project_overview.md)
+- [Supervised Learning](docs/02_supervised_learning.md)
+- [Environment Design](docs/environment_design.md)
+- [Project Plan](docs/project_plan.md)
 
-## Main Tools
 
-- Python
-- Gymnasium
-- PyBullet
-- Stable-Baselines3
-- PyTorch
-- NumPy
-- pandas
-- matplotlib
+---
 
-## Project Structure
+## Learning Pipeline
 
-```text
-src/          source code
-data/         datasets and demonstrations
-models/       trained models
-assets/       3D models and textures
-outputs/      logs, plots and videos
-docs/         documentation
+PD Controller
+
+↓
+
+Supervised Learning
+
+↓
+
+Imitation Learning
+
+↓
+
+Reinforcement Learning
+
+↓
+
+Curved Environment
+
+---
+
+## Repository Structure
+
+...
+Ball-Learning-Simulation/
+│
+├── README.md                  
+│
+├── docs/
+│   ├── 01_project_overview.md
+│   ├── 02_supervised_learning.md
+│   ├── 03_reinforcement_learning.md
+│   ├── 04_curved_space.md
+│   ├── 05_experiments.md
+│   ├── 06_results.md
+│   ├── 07_future_work.md
+│   ├── environment_design.md
+│   ├── project_plan.md
+│   └── results/
+│           ├── supervised_learning/
+│           └── reinforcement_learning/
+│
+├── src/
+│    ├── ball_env.py
+│    ├── data_collection.py
+│    ├── expert_controller.py
+│    ├── imitation_model.py
+│    ├── test_imitatiom.py
+│    ├── train_imitation.py 
+│
+├── models/
+├── main.py
+├── environment.yml
+├── .gitignore
+└── requirements.txt
+

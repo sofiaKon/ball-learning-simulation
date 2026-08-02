@@ -2,95 +2,116 @@
 
 ## Project Goal
 
-The goal of this environment is to train an agent to control a ball and make it roll straight toward a target.
+The goal of this environment is to train an agent to control a rolling ball and navigate it toward a target while minimizing the number of simulation steps.
+
+---
 
 ## Physics Model
 
-This project uses a simplified rigid-body physics model.
+The environment uses a simplified rigid-body physics model implemented in PyBullet.
 
-The environment includes:
+The simulation includes:
 
-- a ball with mass and radius
-- a flat surface
-- friction
-- gravity
-- limited external force
-- discrete simulation steps
+- a ball with configurable mass and radius;
+- a flat plane;
+- gravity;
+- surface friction;
+- bounded external control forces;
+- discrete simulation steps.
+
+---
 
 ## Ball Parameters
 
-| Parameter      | Value           |
-|---             |---:             |
-| Mass           | 1.0 kg          |
-| Radius         | 0.2 m           |
-| Start position | (0.0, 0.0, 0.2) |
+| Parameter | Value |
+|-----------|------:|
+| Mass | 1.0 kg |
+| Radius | 0.2 m |
+
+---
 
 ## World Parameters
 
-| Parameter          | Value           |
-|---                 |---:             |
-| Gravity            | -9.8 m/s²       |
-| Friction           | 0.5             |
-| PyBullet time step | 1 / 240 s       |
-| Action repeat      | 4               |
+| Parameter | Value |
+|-----------|------:|
+| Gravity | -9.8 m/s² |
+| Friction | 0.5 |
+| PyBullet time step | 1 / 240 s |
+| Action repeat | 4 |
+
+---
 
 ## Action Space
 
-The agent controls external force applied to the ball.
+The agent outputs a continuous two-dimensional force vector:
 
 ```text
 action = [force_x, force_y]
 ```
-Each force value is limited:
+
+Each component is clipped to the following range:
 
 ```text
 force_x ∈ [-10, 10]
 force_y ∈ [-10, 10]
 ```
 
+The resulting force is applied to the center of the ball in the horizontal plane.
+
+---
+
 ## Observation Space
 
-The agent observes:
+Each observation consists of six continuous values:
 
 ```text
 state = [x, y, vx, vy, target_x, target_y]
 ```
 
-Where:
+where
 
-x, y are the ball position coordinates
-vx, vy are the ball velocity components
-target_x, target_y are the target coordinates
-Simulation Step
+- `x`, `y` — ball position;
+- `vx`, `vy` — ball linear velocity;
+- `target_x`, `target_y` — target position.
 
-## Each environment step follows this process:
+---
 
-The agent chooses an action.
-The force is clipped to the allowed range.
-The force is applied to the ball.
-PyBullet updates the physics simulation.
-The new ball state is returned.
-The reward is calculated.
-The environment checks whether the episode is finished.
+## Environment Step
+
+Each environment step follows the same sequence:
+
+1. The agent predicts an action.
+2. The action is clipped to the allowed force range.
+3. The force is applied to the ball.
+4. PyBullet advances the physics simulation.
+5. The new observation is obtained.
+6. The reward is computed.
+7. The environment checks whether the episode has terminated.
+
+---
 
 ## Target
 
-The target position is:
+The default target position is
 
 ```text
 target_position = (5.0, 0.0)
 ```
+
+Depending on the experiment, the target position may also be generated randomly.
+
+---
+
 ## Episode Termination
 
-An episode ends when one of the following conditions is met:
+An episode terminates when one of the following conditions is satisfied:
 
-The ball reaches the target.
-The maximum number of steps is reached.
-The ball moves too far away from the allowed area.
+- the ball reaches the target;
+- the maximum number of simulation steps is exceeded;
+- the ball leaves the valid simulation area.
 
-| Condition        |          Value |
-| ---------------- | -------------: |
-| Success distance |        < 0.3 m |
-| Max steps        |            300 |
+| Condition | Value |
+|-----------|------:|
+| Success distance | < 0.3 m |
+| Maximum steps | 500 |
 | Failure boundary | abs(y) > 3.0 m |
-

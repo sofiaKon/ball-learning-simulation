@@ -21,7 +21,7 @@ MODEL_10_PATH = Path(
 )
 
 MODEL_1000_PATH = Path(
-    "models/imitation_model_1000.pt"
+    "models/supervised_learning/imitation_model_1000.pt"
 )
 
 HISTORY_10_PATH = Path(
@@ -29,39 +29,39 @@ HISTORY_10_PATH = Path(
 )
 
 HISTORY_1000_PATH = Path(
-    "results/training_history_1000.csv"
+    "results/supervised_learning/training_history_1000.csv"
 )
 
 SUMMARY_PATH = Path(
-    "results/model_comparison.csv"
+    "results/supervised_learning/model_comparison.csv"
 )
 
 EPISODE_RESULTS_PATH = Path(
-    "results/model_comparison_episodes.csv"
+    "results/supervised_learning/model_comparison_episodes.csv"
 )
 
 SUCCESS_PLOT_PATH = Path(
-    "results/success_rate_comparison.png"
+    "results/supervised_learning/success_rate_comparison.png"
 )
 
 METRICS_PLOT_PATH = Path(
-    "results/reward_steps_comparison.png"
+    "results/supervised_learning/reward_steps_comparison.png"
 )
 
 TRAIN_LOSS_PLOT_PATH = Path(
-    "results/train_loss_comparison.png"
+    "results/supervised_learning/train_loss_comparison.png"
 )
 
 VALIDATION_LOSS_PLOT_PATH = Path(
-    "results/validation_loss_comparison.png"
+    "results/supervised_learning/validation_loss_comparison.png"
 )
 
 ACTION_X_PLOT_PATH = Path(
-    "results/action_x_comparison.png"
+    "results/supervised_learning/action_x_comparison.png"
 )
 
 ACTION_Y_PLOT_PATH = Path(
-    "results/action_y_comparison.png"
+    "results/supervised_learning/action_y_comparison.png"
 )
 
 TEST_EPISODES = 100
