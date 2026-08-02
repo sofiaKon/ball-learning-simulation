@@ -42,7 +42,7 @@ Curved Environment
 
 ## Repository Structure
 
-...
+```text
 Ball-Learning-Simulation/
 │
 ├── README.md                  
@@ -74,4 +74,4 @@ Ball-Learning-Simulation/
 ├── environment.yml
 ├── .gitignore
 └── requirements.txt
-
+```
