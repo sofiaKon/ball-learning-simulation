@@ -21,53 +21,57 @@ MODEL_10_PATH = Path(
 )
 
 MODEL_1000_PATH = Path(
-    "models/supervised_learning/imitation_model_1000.pt"
+    "models/imitation_model_1000.pt"
 )
-
 HISTORY_10_PATH = Path(
-    "results/training_history_10.csv"
+    "results/1_supervised_learning/training_history_10.csv"
 )
-
 HISTORY_1000_PATH = Path(
-    "results/supervised_learning/training_history_1000.csv"
+    "results/1_supervised_learning/training_history_1000.csv"
 )
-
 SUMMARY_PATH = Path(
-    "results/supervised_learning/model_comparison.csv"
+    "results/1_supervised_learning/model_comparison.csv"
 )
 
 EPISODE_RESULTS_PATH = Path(
-    "results/supervised_learning/model_comparison_episodes.csv"
+    "results/1_supervised_learning/model_comparison_episodes.csv"
 )
-
 SUCCESS_PLOT_PATH = Path(
-    "results/supervised_learning/success_rate_comparison.png"
+    "results/1_supervised_learning/success_rate_comparison.png"
 )
 
 METRICS_PLOT_PATH = Path(
-    "results/supervised_learning/reward_steps_comparison.png"
+    "results/1_supervised_learning/reward_steps_comparison.png"
 )
 
 TRAIN_LOSS_PLOT_PATH = Path(
-    "results/supervised_learning/train_loss_comparison.png"
+    "results/1_supervised_learning/train_loss_comparison.png"
 )
 
 VALIDATION_LOSS_PLOT_PATH = Path(
-    "results/supervised_learning/validation_loss_comparison.png"
+    "results/1_supervised_learning/validation_loss_comparison.png"
 )
 
 ACTION_X_PLOT_PATH = Path(
-    "results/supervised_learning/action_x_comparison.png"
+    "results/1_supervised_learning/action_x_comparison.png"
 )
 
 ACTION_Y_PLOT_PATH = Path(
-    "results/supervised_learning/action_y_comparison.png"
+    "results/1_supervised_learning/action_y_comparison.png"
 )
 
-TEST_EPISODES = 100
-MAX_STEPS = 300
-TEST_SEED = 42
 
+MAX_STEPS = 500
+
+TEST_EPISODES = 100
+TEST_SEED = 42
+TEST_FRICTION = 0.5
+TEST_MASS = 1.0
+TEST_RADIUS = 0.2
+TEST_MAX_FORCE = 10.0
+TEST_ACTION_REPEAT = 20
+
+OBSERVATION_NOISE_STD = 0.0
 # Maximum number of points shown in action plots.
 ACTION_PLOT_STEPS = 120
 
@@ -172,15 +176,31 @@ def check_success(env):
         env._get_distance_to_target()
     )
 
-    return (
-        final_distance
-        < env.success_distance
+    return (final_distance < env.success_distance)
+
+# =========================================================
+# Noise addition to observations
+# =========================================================
+
+
+def add_observation_noise(state):
+    state_array = np.asarray(
+        state,
+        dtype=np.float32,
     )
 
+    noise = np.random.normal(
+        loc=0.0,
+        scale=OBSERVATION_NOISE_STD,
+        size=state_array.shape,
+    )
+
+    return state_array + noise
 
 # =========================================================
 # Evaluate one controller
 # =========================================================
+
 
 def evaluate_controller(
     controller_name,
@@ -200,7 +220,13 @@ def evaluate_controller(
     episode_results = []
 
     env = BallEnv(
-        render=False
+        render=False,
+        friction=TEST_FRICTION,
+        mass=TEST_MASS,
+        radius=TEST_RADIUS,
+        max_force=TEST_MAX_FORCE,
+        max_steps=MAX_STEPS,
+        action_repeat=TEST_ACTION_REPEAT,
     )
 
     try:
@@ -215,17 +241,20 @@ def evaluate_controller(
                 not done
                 and steps < MAX_STEPS
             ):
+                noisy_state = add_observation_noise(
+                    state
+                )
+
                 if controller_type == "expert":
                     action = controller(
-                        state
+                        noisy_state
                     )
 
                 elif controller_type == "model":
                     action = get_model_action(
                         controller,
-                        state,
+                        noisy_state,
                     )
-
                 else:
                     raise ValueError(
                         "Unknown controller type: "
@@ -1029,10 +1058,18 @@ def main():
     print("Episode results:", EPISODE_RESULTS_PATH)
     print("Success-rate chart:", SUCCESS_PLOT_PATH)
     print("Reward + steps chart:", METRICS_PLOT_PATH)
-    print("Training-loss chart:", TRAIN_LOSS_PLOT_PATH)
-    print("Validation-loss chart:", VALIDATION_LOSS_PLOT_PATH)
     print("Action X chart:", ACTION_X_PLOT_PATH)
     print("Action Y chart:", ACTION_Y_PLOT_PATH)
+
+    print("Experiment settings:")
+    print(f"Friction: {TEST_FRICTION}")
+    print(f"Mass: {TEST_MASS}")
+    print(f"Radius: {TEST_RADIUS}")
+    print(f"Max force: {TEST_MAX_FORCE}")
+    print(f"Action repeat: {TEST_ACTION_REPEAT}")
+    print(f"Observation noise std: {OBSERVATION_NOISE_STD}")
+    print(f"Test episodes: {TEST_EPISODES}")
+    print()
 
 
 if __name__ == "__main__":

@@ -1,0 +1,4 @@
+controller,success_rate,average_reward,average_steps
+PD Expert,100.0,105.23446958193426,70.21
+Imitation 10 Episodes,55.00000000000001,59.853012163658484,262.79
+Imitation 1000 Episodes,100.0,105.23432972199282,70.17

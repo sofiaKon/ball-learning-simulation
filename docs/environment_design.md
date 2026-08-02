@@ -92,13 +92,15 @@ Each environment step follows the same sequence:
 
 ## Target
 
-The default target position is
+At the beginning of each episode, a target position is generated randomly within the valid workspace.
+
+The target coordinates are represented as
 
 ```text
-target_position = (5.0, 0.0)
+target_position = (target_x, target_y)
 ```
 
-Depending on the experiment, the target position may also be generated randomly.
+where both `target_x` and `target_y` are sampled randomly according to the environment configuration.
 
 ---
 
